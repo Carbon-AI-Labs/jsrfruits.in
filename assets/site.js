@@ -62,47 +62,67 @@ function size(){const st=$('.gate-sec .stage');W=st.clientWidth;H=st.clientHeigh
   pins=$$('[data-pin]').map(s=>({k:s.dataset.pin,t:s.offsetTop,l:s.offsetHeight-innerHeight}))}
 const show=(e,o,y=0,x=0)=>{e.style.opacity=o;e.style.visibility=o<.01?'hidden':'visible';e.style.translate=`${x}px ${y}px`};
 const draw={
- gate(p){const g=ez(seg(p,.04,.6)),s=Math.exp(Math.log(9)*g),c=ez(seg(p,.04,.45));
+ gate(p){const g=ez(seg(p,.05,.92)),s=Math.exp(Math.log(9)*g),c=ez(seg(p,.05,.7));
   gate.style.transform=`translate(${(W/2-ox)*c}px,${(H/2-oy)*c}px) scale(${s})`;
-  const o=1-seg(p,.46,.6);gate.style.opacity=o;gate.style.visibility=o?'visible':'hidden';
+  const o=1-seg(p,.7,.92);gate.style.opacity=o;gate.style.visibility=o?'visible':'hidden';
   // the photo behind must always cover whatever the doorway reveals
   const tx=(ox-W/2)*(1-c),ty=(small?(oy-H/2)*.6:H*.06)*(1-c),sx=W/2+tx,sy=H/2+ty,gx=ox+(W/2-ox)*c,gy=oy+(H/2-oy)*c;
   const need=Math.max((Math.min(W,gx+hole[0]*s)-sx)/(W/2),(sx-Math.max(0,gx-hole[0]*s))/(W/2),(Math.min(H,gy+hole[2]*s)-sy)/(H/2),(sy-Math.max(0,gy-hole[1]*s))/(H/2));
-  const k=Math.max(mix(small?.62:.7,1,g),need*1.02);scene.style.transform=`translate(${tx}px,${ty}px) scale(${k+seg(p,.6,1)*.06})`;
-  const q=seg(p,.03,.16);show(hero,1-q,-70*q);
-  const i=seg(p,.58,.7);show(inside,i,40*(1-ez(i)));
+  const k=Math.max(mix(small?.62:.7,1,g),need*1.02);scene.style.transform=`translate(${tx}px,${ty}px) scale(${k+seg(p,.7,1)*.06})`;
+  const q=seg(p,.04,.26);show(hero,1-q,-70*q);
+  // the words arrive as the pillars leave, so the screen is never left standing still
+  const i=seg(p,.64,.82);show(inside,i,40*(1-ez(i)));
   d1.style.transform=`translate(${p*900}px,${-p*500}px) rotate(${p*200}deg)`;d2.style.transform=`translate(${-p*900}px,${p*300}px) rotate(${-p*160}deg)`},
- cut(p){
+ cut(p,e){
   // phones: the fruit starts lower and larger, then rises to make room for the facts
-  const f=small?1-ez(seg(p,.2,.33)):0;fruit.style.translate=`0 ${f*H*.12}px`;fruit.style.scale=1+f*.22;
- const a=ez(seg(p,.1,.32)),b=1-seg(p,.22,.34),r=-18+seg(p,0,.12)*18,x=a*62;
+  const f=small?1-ez(seg(p,.12,.25)):0;fruit.style.translate=`0 ${f*H*.12}px`;fruit.style.scale=1+f*.22;
+ // e: the guava straightens while it rolls in, so the cut starts as soon as the scene locks
+ const a=ez(seg(p,.01,.27)),b=1-seg(p,.15,.29),r=(1-e)*-18,x=a*62;
   wl.style.transform=`translateX(${-x}%) rotate(${r-a*24}deg)`;wr.style.transform=`translateX(${x}%) rotate(${r+a*24}deg)`;wl.style.opacity=wr.style.opacity=b;
-  half.style.opacity=seg(p,.1,.15);half.style.transform=`scale(${mix(.78,1.08,ez(seg(p,.1,.4)))}) rotate(${p*110}deg)`;
-  const at=small?[[.3,.36,.5,.54],[.54,.58,.72,.76],[.76,.8,2,3]]:[[.3,.38,2,3],[.48,.56,2,3],[.66,.74,2,3]];
+  half.style.opacity=seg(p,.01,.06);half.style.transform=`scale(${mix(.78,1.08,ez(seg(p,.01,.36)))}) rotate(${p*110}deg)`;
+  const at=small?[[.22,.28,.46,.5],[.5,.54,.72,.76],[.76,.8,2,3]]:[[.25,.34,2,3],[.48,.57,2,3],[.71,.8,2,3]];
   facts.forEach((f,i)=>{const[q,w,e,z]=at[i],v=seg(p,q,w);show(f,v*(1-seg(p,e,z)),36*(1-ez(v)))})},
- mango(p){const a=ez(seg(p,0,.55)),iw=mix(small?.3:.4,0,a)*W,it=mix(.45,0,a)*H,r=mix((W-2*iw)/2,0,ez(seg(p,.35,.55)));
+ mango(p){const a=ez(seg(p,0,.62)),iw=mix(small?.3:.4,0,a)*W,it=mix(.45,0,a)*H,r=mix((W-2*iw)/2,0,ez(seg(p,.4,.62)));
   arch.style.clipPath=a>=1?'none':`inset(${it}px ${iw}px 0 ${iw}px round ${r}px ${r}px 0 0)`;
   ms.style.transform=`scale(${mix(1.35,1,a)+seg(p,.6,1)*.05})`;
-  const t=seg(p,.5,.66);show(mt,t,0,-40*(1-ez(t)))},
+  const t=seg(p,.56,.74);show(mt,t,0,-40*(1-ez(t)))},
  vars(p){const i=Math.min(5,Math.floor(p*6));if(vm.dataset.i===String(i))return;vm.dataset.i=i;
   vars.forEach((v,k)=>v.classList.toggle('on',k===i));const d=vars[i].dataset;
   vm.style.filter=d.f;vm.style.transform=`translateY(-50%) rotate(${i*60-14}deg) scale(${d.s})`}
 };
+/* ---- scroll guide ---- */
+const guide=$('#guide'),gtext=$('#gtext'),gfill=$('.g1');
+// [scene, how far through it, what the next scroll does]: each line shows until that point is reached
+const STEPS=[['gate',.1,'Scroll to walk through the gate'],['gate',.66,'Keep scrolling, the gate is opening'],['cut',.02,'Keep scrolling to cut a guava open'],
+ ['cut',.27,'Keep scrolling, it is opening'],['cut',.78,'Keep scrolling for more guava facts'],['mango',.02,'Keep scrolling, mango is next'],['mango',.8,'Keep scrolling into mango season'],
+ ['vars',.01,'Keep scrolling to meet six mangoes'],['vars',.835,'Scroll for the next mango'],['vars',1.2,'Scroll on for this month’s fruit']];
+// a tap on the guide goes to the next of these resting points
+const STOPS=[['gate',.88],['cut',.36],['cut',.59],['cut',.84],['mango',.82],...[0,1,2,3,4,5].map(i=>['vars',(i+.4)/6])];
+const at=([k,f])=>{const q=pins.find(q=>q.k===k);return q.t+q.l*f};
+let idle;
+function guideAt(y){const last=pins[3],end=last.t+last.l;
+  guide.classList.toggle('off',y>end+H*.35);guide.classList.toggle('small',y>pins[1].t-H*.1);
+  const s=STEPS.find(s=>y<at(s))||STEPS.at(-1);if(gtext.textContent!==s[2])gtext.textContent=s[2];
+  gfill.style.strokeDashoffset=1-cl(y/end);
+  guide.classList.remove('nudge');clearTimeout(idle);idle=setTimeout(()=>guide.classList.add('nudge'),900)}
+guide.addEventListener('click',()=>{const n=STOPS.map(at).find(t=>t>scrollY+H*.08);
+  scrollTo({top:n??$('#seasons').offsetTop-60,behavior:'smooth'})});
 let y=scrollY,run=false;
 function frame(){const d=scrollY-y;y=Math.abs(d)<.4||Math.abs(d)>innerHeight*3?scrollY:y+d*.14;
-  for(const q of pins)draw[q.k](cl((y-q.t)/q.l));
+  for(const q of pins)draw[q.k](cl((y-q.t)/q.l),cl((y-q.t+H)/H));
+  guideAt(y);
   if(!small)cubes.style.transform=`rotate(${(y%3600)/60}deg)`;
   bar.classList.toggle('solid',y>H*.22);
   if(y!==scrollY)requestAnimationFrame(frame);else run=false}
 const kick=()=>{if(!run){run=true;requestAnimationFrame(frame)}};
-function start(){const calm=calmQ.matches;root.classList.toggle('calm',calm);size();
+function start(){const calm=calmQ.matches;root.classList.toggle('calm',calm);guide.hidden=calm;size();
   if(calm){removeEventListener('scroll',kick);
     [gate,scene,hero,inside,half,fruit,arch,ms,mt,vm,...facts].forEach(e=>{for(const k of['transform','opacity','visibility','clipPath','translate','scale','filter'])e.style[k]=''});
     vars.forEach(v=>v.classList.add('on'));bar.classList.add('solid')}
   else{delete vm.dataset.i;addEventListener('scroll',kick,{passive:true});kick()}}
 // "Guava" in the menu lands after the gate has opened, "Mango" once the arch is full
 $$('a[href="#guava"],a[href="#mango"]').forEach(a=>a.addEventListener('click',e=>{if(calmQ.matches)return;e.preventDefault();
-  const gv=a.hash==='#guava',q=pins.find(q=>q.k===(gv?'gate':'mango'));scrollTo({top:q.t+q.l*(gv?.8:.75),behavior:'smooth'})}));
+  const gv=a.hash==='#guava',q=pins.find(q=>q.k===(gv?'gate':'mango'));scrollTo({top:q.t+q.l*(gv?.88:.82),behavior:'smooth'})}));
 menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});
 addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});

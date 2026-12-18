@@ -40,7 +40,7 @@ a{color:inherit}
 /* pinned scenes */
 .stage{position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
 .js .pin .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:0}
-.js .gate-sec{height:440vh}.js .cut-sec{height:380vh}.js .mango-sec{height:300vh}.js .var-sec{height:480vh}
+.js .gate-sec{height:290vh}.js .cut-sec{height:330vh}.js .mango-sec{height:270vh}.js .var-sec{height:480vh}
 
 .gate-sec{background:var(--deep)}
 .scene,.gate{position:absolute;inset:0;will-change:transform}
@@ -163,6 +163,18 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 .by svg{flex:none}
 .dock{display:none}
 
+/* scroll guide: says what the next scroll does; the arch fills as the scene plays; a tap moves one step on */
+.guide{position:fixed;z-index:19;left:50%;bottom:20px;translate:-50% 0;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 24px 6px 18px;border:0;border-radius:99px;background:rgb(15 32 39/.94);box-shadow:inset 0 0 0 1.5px rgb(227 190 122/.6);color:var(--ivory);font:600 17px/1.25 Catamaran,sans-serif;white-space:nowrap;cursor:pointer;transition:opacity .3s,visibility .3s}
+.guide[hidden]{display:none}
+.guide.off{opacity:0;visibility:hidden}
+.guide:hover{background:#163B2D}
+.guide:focus-visible{border-radius:99px}
+.guide svg{flex:none;width:30px;height:37px}
+.guide path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.g0{stroke:#49645A}.g1{stroke:var(--gold);stroke-dasharray:1 1;stroke-dashoffset:1}.gc{stroke:var(--ivory)}
+.guide.nudge .gc{animation:nudge 1.1s ease-in-out 4}
+@keyframes nudge{50%{transform:translateY(6px)}}
+
 .menu{display:none;border:0;position:relative;margin-left:auto}
 .menu summary{font:600 17px/44px Catamaran,sans-serif;padding:0 10px}
 .menu summary::before,.menu summary::after{display:none}
@@ -189,7 +201,7 @@ legend{padding:0}
 /* upright phones and tablets */
 @media (max-aspect-ratio:1/1){
   .top nav{display:none}.menu{display:block}.top{gap:10px;padding-block:8px}
-  .js .gate-sec{height:340vh}.js .cut-sec{height:340vh}.js .mango-sec{height:230vh}.js .var-sec{height:380vh}.logo img{height:54px}
+  .js .gate-sec{height:260vh}.js .cut-sec{height:330vh}.js .mango-sec{height:230vh}.js .var-sec{height:380vh}.logo img{height:54px}
   .gate::after{background:linear-gradient(rgb(15 32 39/.72),rgb(15 32 39/.35) 42%,transparent 55%)}
   .hero{top:calc(78px + 1.5svh);transform:none;width:auto;right:var(--pad);text-align:center}
   .hero h1{font-size:clamp(2rem,9vw,3.6rem)}
@@ -214,6 +226,7 @@ legend{padding:0}
   #dial{margin-top:24px}
   iframe{height:340px}
   footer{padding-bottom:100px}
+  .guide{bottom:calc(80px + env(safe-area-inset-bottom));min-height:46px;padding:4px 18px 4px 14px;gap:9px;font-size:16px}.guide svg{width:22px;height:27px}
   .dock{position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:1.5fr 1fr;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgb(15 32 39/.985)}
   .dock a{display:grid;place-items:center;min-height:50px;border-radius:99px;text-decoration:none;font-weight:600;background:#E3BE7A;color:#14261F;cursor:pointer}
   .dock a+a{background:none;color:var(--ivory);box-shadow:inset 0 0 0 1.5px var(--gold)}
@@ -255,3 +268,12 @@ legend{padding:0}
 .calm .fruit{position:relative;left:0;top:0;transform:none;width:260px;margin-bottom:30px}
 .calm .vars li{margin-bottom:22px;color:var(--ivory)}.calm .vars li>p{max-height:none;opacity:1}
 @media (max-aspect-ratio:1/1){.calm .hero{top:90px}.calm #vm{display:none}}
+/* where space is tight the guide shrinks to its arch, in the corner, so it never covers words */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  .guide{left:auto;right:10px;bottom:8px;translate:none;width:44px;min-height:44px;padding:0;justify-content:center}.guide svg{width:20px;height:25px}
+  .guide span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-height:840px) and (max-aspect-ratio:1/1){
+  .guide.small{left:auto;right:14px;translate:none;width:46px;padding:0;justify-content:center}
+  .guide.small span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
