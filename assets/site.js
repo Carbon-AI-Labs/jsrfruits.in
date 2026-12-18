@@ -16,7 +16,7 @@ const segs=[];
 F.forEach(([n,ms,c],i)=>{const r=420-i*48;
   M.forEach((_,m)=>{const[x,y]=pt(r,m*15+.8),[X,Y]=pt(r,m*15+14.2),on=ms.includes(m+1);
     segs.push({m,on,p:el('path',{d:`M${x} ${y}A${r} ${r} 0 0 1 ${X} ${Y}`,fill:'none','stroke-width':on?30:5,stroke:on?c:'#A9BF97'})})})});
-M.forEach((n,m)=>{const[x,y]=pt(466,m*15+7.5);el('text',{class:'ml',x,y:y+6,'text-anchor':'middle','font-size':20},n.slice(0,innerWidth<861?1:3))});
+M.forEach((n,m)=>{const[x,y]=pt(466,m*15+7.5);el('text',{class:'ml',x,y:y+6,'text-anchor':'middle','font-size':20},n.slice(0,innerWidth<600?1:3))});
 const hand=document.createElementNS(NS,'g');hand.id='hand';hand.innerHTML='<path d="M500 500H56" stroke="#12271F" stroke-width="3"/><circle cx="500" cy="500" r="12" fill="#12271F"/>';dial.append(hand);
 // key: names beside their colour
 const key=document.createElement('ul');key.className='key';key.innerHTML=F.map(f=>`<li><i style="background:${f[2]}"></i>${f[0]}</li>`).join('');dial.after(key);
@@ -34,7 +34,8 @@ month(now);
 range.addEventListener('input',()=>month(+range.value));
 const pick=e=>{const b=dial.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*1000-CX,y=CY-(e.clientY-b.top)/b.height*540;
   if(y<0||Math.hypot(x,y)<110)return;month(Math.min(12,Math.max(1,Math.floor((180-Math.atan2(y,x)*180/Math.PI)/15)+1)))};
-dial.addEventListener('pointerdown',pick);dial.addEventListener('pointermove',e=>{if(e.buttons)pick(e)});
+// touch: only a real tap picks a month, so scrolling past the chart never changes it
+dial.addEventListener('click',pick);dial.addEventListener('pointermove',e=>{if(e.buttons&&e.pointerType==='mouse')pick(e)});
 
 /* ---- enquiry ---- */
 const form=$('#form');
@@ -47,10 +48,10 @@ form.addEventListener('input',msg);form.addEventListener('submit',e=>{e.preventD
 const root=document.documentElement,calmQ=matchMedia('(prefers-reduced-motion: reduce)');
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),ez=x=>x*x*(3-2*x),mix=(a,b,t)=>a+(b-a)*t;
 const gate=$('#gate'),gimg=$('#gate img'),scene=$('#scene'),hero=$('#hero'),inside=$('.inside'),d1=$('.d1'),d2=$('.d2'),
- half=$('#half'),wl=$('#wl'),wr=$('#wr'),facts=$$('.fact'),arch=$('#arch'),ms=$('#mscene'),mt=$('#mtext'),vm=$('#vm'),vars=$$('#vars li'),cubes=$('.tip-l img'),bar=$('.top');
+ half=$('#half'),wl=$('#wl'),wr=$('#wr'),fruit=$('.fruit'),menu=$('.menu'),facts=$$('.fact'),arch=$('#arch'),ms=$('#mscene'),mt=$('#mtext'),vm=$('#vm'),vars=$$('#vars li'),cubes=$('.tip-l img'),bar=$('.top');
 let W,H,ox,oy,hole,pins=[],small;
 function size(){const st=$('.gate-sec .stage');W=st.clientWidth;H=st.clientHeight;if(root.classList.contains('calm'))H/=2;
-  small=W/H<1;const ar=small?.76/1.125:3048/1530,cx=small?.5:.6601,cy=small?.779:.56;
+  small=matchMedia('(max-aspect-ratio:1/1)').matches;const ar=small?.76/1.125:3048/1530,cx=small?.5:.6601,cy=small?.779:.56;
   let h=H,w=h*ar;if(w<W){w=W;h=w/ar}
   // phones and tablets: size the gate so its top always sits below the opening text
   if(small){const room=(H-84-hero.offsetTop-hero.offsetHeight)/.4714;h=Math.max(W/ar,H-66,Math.min(W*2.25,room));w=h*ar}
@@ -71,7 +72,10 @@ const draw={
   const q=seg(p,.03,.16);show(hero,1-q,-70*q);
   const i=seg(p,.58,.7);show(inside,i,40*(1-ez(i)));
   d1.style.transform=`translate(${p*900}px,${-p*500}px) rotate(${p*200}deg)`;d2.style.transform=`translate(${-p*900}px,${p*300}px) rotate(${-p*160}deg)`},
- cut(p){const a=ez(seg(p,.1,.32)),b=1-seg(p,.22,.34),r=-18+seg(p,0,.12)*18,x=a*62;
+ cut(p){
+  // phones: the fruit starts lower and larger, then rises to make room for the facts
+  const f=small?1-ez(seg(p,.2,.33)):0;fruit.style.translate=`0 ${f*H*.12}px`;fruit.style.scale=1+f*.22;
+ const a=ez(seg(p,.1,.32)),b=1-seg(p,.22,.34),r=-18+seg(p,0,.12)*18,x=a*62;
   wl.style.transform=`translateX(${-x}%) rotate(${r-a*24}deg)`;wr.style.transform=`translateX(${x}%) rotate(${r+a*24}deg)`;wl.style.opacity=wr.style.opacity=b;
   half.style.opacity=seg(p,.1,.15);half.style.transform=`scale(${mix(.78,1.08,ez(seg(p,.1,.4)))}) rotate(${p*110}deg)`;
   const at=small?[[.3,.36,.5,.54],[.54,.58,.72,.76],[.76,.8,2,3]]:[[.3,.38,2,3],[.48,.56,2,3],[.66,.74,2,3]];
@@ -93,12 +97,15 @@ function frame(){const d=scrollY-y;y=Math.abs(d)<.4||Math.abs(d)>innerHeight*3?s
 const kick=()=>{if(!run){run=true;requestAnimationFrame(frame)}};
 function start(){const calm=calmQ.matches;root.classList.toggle('calm',calm);size();
   if(calm){removeEventListener('scroll',kick);
-    [gate,scene,hero,inside,half,arch,ms,mt,vm,...facts].forEach(e=>{for(const k of['transform','opacity','visibility','clipPath','translate','filter'])e.style[k]=''});
+    [gate,scene,hero,inside,half,fruit,arch,ms,mt,vm,...facts].forEach(e=>{for(const k of['transform','opacity','visibility','clipPath','translate','scale','filter'])e.style[k]=''});
     vars.forEach(v=>v.classList.add('on'));bar.classList.add('solid')}
   else{delete vm.dataset.i;addEventListener('scroll',kick,{passive:true});kick()}}
 // "Guava" in the menu lands after the gate has opened, "Mango" once the arch is full
 $$('a[href="#guava"],a[href="#mango"]').forEach(a=>a.addEventListener('click',e=>{if(calmQ.matches)return;e.preventDefault();
   const gv=a.hash==='#guava',q=pins.find(q=>q.k===(gv?'gate':'mango'));scrollTo({top:q.t+q.l*(gv?.8:.75),behavior:'smooth'})}));
+menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});
+addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});
 start();addEventListener('load',start);document.fonts?.ready.then(start);calmQ.addEventListener('change',start);
 // ignore the small height changes phones make when the address bar hides
 let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if(innerWidth===lw&&Math.abs(innerHeight-lh)<130)return;lw=innerWidth;lh=innerHeight;start()});
